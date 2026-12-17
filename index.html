@@ -1,0 +1,177 @@
+
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>לימוד אוצר מילים באנגלית</title>
+<style>
+body{font-family:Arial;background:white;color:#222;margin:0;padding:20px}
+main{max-width:600px;margin:auto}
+h1{text-align:center;font-size:25px}
+.controls,nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px}
+button,select{font-size:17px;padding:12px;border:1px solid #bbb;border-radius:8px;background:white}
+.card{height:260px;border:1px solid #ddd;border-radius:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer}
+.word{font-size:32px;direction:ltr;font-weight:bold}
+.meaning{font-size:28px}
+.unit{margin-top:20px;color:#777}
+.hint{margin-top:15px;color:#777;font-size:13px}
+.progress{text-align:center;margin:15px;color:#666}
+</style>
+</head>
+<body>
+<main>
+<h1>לימוד אוצר מילים באנגלית</h1>
+<div class="controls">
+<select id="units">
+<option value="all">כל היחידות</option>
+<option>Unit 1–3</option>
+<option>Unit 4</option>
+<option>Unit 5</option>
+<option>Unit 6</option>
+</select>
+<button id="shuffle">ערבוב מילים</button>
+</div>
+<div class="card" id="card">
+<div class="word" id="word"></div>
+<div class="meaning" id="meaning" hidden></div>
+<button id="sound">🔊 שמע</button>
+<div class="unit" id="unit"></div>
+<div class="hint">לחץ על הכרטיס כדי לגלות את התרגום</div>
+</div>
+<div class="progress" id="progress"></div>
+<nav>
+<button id="prev">הקודם</button>
+<button id="next">הבא</button>
+</nav>
+</main>
+<script>
+const words=[
+["absorb","לספוג","Unit 1–3"],
+["access (v)","לגשת / לקבל גישה","Unit 1–3"],
+["appear (v)","להופיע / להיראות","Unit 1–3"],
+["artificially","באופן מלאכותי","Unit 1–3"],
+["aspire","לשאוף","Unit 1–3"],
+["atmosphere","אווירה / אטמוספירה","Unit 1–3"],
+["attraction","משיכה / אטרקציה","Unit 1–3"],
+["automatically","באופן אוטומטי","Unit 1–3"],
+["avoid","להימנע","Unit 1–3"],
+["believe it or not","תאמינו או לא","Unit 1–3"],
+["brand (n)","מותג","Unit 1–3"],
+["cashier","קופאי / קופאית","Unit 1–3"],
+["check in","להירשם / לבצע צ׳ק אין","Unit 1–3"],
+["controversial","שנוי במחלוקת","Unit 1–3"],
+["counteract","לפעול נגד","Unit 1–3"],
+["critic","מבקר","Unit 1–3"],
+["currently","כיום / כרגע","Unit 1–3"],
+["cyberbullying (n)","בריונות ברשת","Unit 1–3"],
+["determine","לקבוע / להחליט","Unit 1–3"],
+["developed (adj)","מפותח","Unit 1–3"],
+["disaster","אסון","Unit 1–3"],
+["download","להוריד","Unit 1–3"],
+["efficient","יעיל","Unit 1–3"],
+["elderly","מבוגר / קשיש","Unit 1–3"],
+["exchange","להחליף / חילוף","Unit 1–3"],
+["experiment (v)","להתנסות / לערוך ניסוי","Unit 1–3"],
+["face (v)","להתמודד עם","Unit 1–3"],
+["fame","תהילה","Unit 1–3"],
+["financially","מבחינה כלכלית","Unit 1–3"],
+["fingerprint","טביעת אצבע","Unit 1–3"],
+["abandon","לנטוש / לעזוב","Unit 4"],
+["accuse","להאשים","Unit 4"],
+["admit","להודות","Unit 4"],
+["affordable","במחיר סביר","Unit 4"],
+["against one's will","בניגוד לרצונו","Unit 4"],
+["attorney","עורך דין","Unit 4"],
+["average","ממוצע","Unit 4"],
+["awkward","מביך / מסורבל","Unit 4"],
+["be in need","להיות זקוק","Unit 4"],
+["burst into tears","לפרוץ בבכי","Unit 4"],
+["charge (n)","חיוב / תשלום","Unit 4"],
+["cheat","לרמות","Unit 4"],
+["claim (v)","לטעון","Unit 4"],
+["compulsory","חובה","Unit 4"],
+["consent (v)","להסכים","Unit 4"],
+["consistently","בעקביות","Unit 4"],
+["deadly","קטלני","Unit 4"],
+["death rate","שיעור תמותה","Unit 4"],
+["decline (v)","לרדת / לדחות","Unit 4"],
+["defend","להגן","Unit 4"],
+["determined","נחוש","Unit 4"],
+["advance (n)","קידום / התקדמות","Unit 5"],
+["advisor","יועץ","Unit 5"],
+["ambitious","שאפתני","Unit 5"],
+["around the clock","מסביב לשעון","Unit 5"],
+["at-risk teen","נער בסיכון","Unit 5"],
+["awareness","מודעות","Unit 5"],
+["bother","להטריד / לטרוח","Unit 5"],
+["breed","לגדל / להתרבות","Unit 5"],
+["bring (something) up","להעלות / לגדל","Unit 5"],
+["come up with (something)","להעלות רעיון","Unit 5"],
+["conserve","לשמר / לחסוך","Unit 5"],
+["consumer","צרכן","Unit 5"],
+["core principles","עקרונות יסוד","Unit 5"],
+["creativity","יצירתיות","Unit 5"],
+["demanding","תובעני","Unit 5"],
+["distress (n)","מצוקה","Unit 5"],
+["distribute","לחלק / להפיץ","Unit 5"],
+["diverse","מגוון","Unit 5"],
+["donate","לתרום","Unit 5"],
+["elect","לבחור","Unit 5"],
+["access (n)","גישה","Unit 6"],
+["activism","אקטיביזם","Unit 6"],
+["all of a sudden","פתאום","Unit 6"],
+["anti-Semitism","אנטישמיות","Unit 6"],
+["armed","חמוש","Unit 6"],
+["back down","לסגת / לוותר","Unit 6"],
+["be stationed","להיות מוצב","Unit 6"],
+["burst in","להתפרץ","Unit 6"],
+["campaign (v)","להריץ קמפיין","Unit 6"],
+["claim (n)","טענה","Unit 6"],
+["climax","שיא","Unit 6"],
+["command (n)","פקודה","Unit 6"],
+["consequence","תוצאה / השלכה","Unit 6"],
+["credit (n)","קרדיט / זכות","Unit 6"],
+["decrease (v)","להפחית / לרדת","Unit 6"],
+["degree","תואר / מידה","Unit 6"],
+["deliver a speech","לשאת נאום","Unit 6"],
+["demonstrate","להדגים / להפגין","Unit 6"],
+["detect","לגלות / לזהות","Unit 6"],
+["dictate","להכתיב","Unit 6"]
+];
+let list=[...words],i=0,flip=false;
+const $=id=>document.getElementById(id);
+function render(){
+let w=list[i];
+$("word").textContent=w[0];
+$("meaning").textContent=w[1];
+$("unit").textContent=w[2];
+$("meaning").hidden=!flip;
+$("word").hidden=flip;
+$("progress").textContent=(i+1)+" / "+list.length;
+}
+$("card").onclick=e=>{
+if(e.target.id==="sound")return;
+flip=!flip;render();
+};
+$("sound").onclick=e=>{
+e.stopPropagation();
+let u=new SpeechSynthesisUtterance(list[i][0]);
+u.lang="en-US";speechSynthesis.speak(u);
+};
+$("next").onclick=()=>{i=(i+1)%list.length;flip=false;render()};
+$("prev").onclick=()=>{i=(i-1+list.length)%list.length;flip=false;render()};
+$("units").onchange=()=>{
+let v=$("units").value;
+list=words.filter(w=>v==="all"||w[2]===v);
+i=0;flip=false;render();
+};
+$("shuffle").onclick=()=>{
+list.sort(()=>Math.random()-.5);
+i=0;flip=false;render();
+};
+render();
+</script>
+</body>
+  </html>
+  
